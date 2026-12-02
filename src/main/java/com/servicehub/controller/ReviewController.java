@@ -5,6 +5,7 @@ import com.servicehub.service.ReviewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,17 @@ import org.springframework.web.bind.annotation.*;
 public class ReviewController {
     private final ReviewService reviews;
     public ReviewController(ReviewService reviews) { this.reviews = reviews; }
+
+    public record ReviewBody(@NotNull @Min(1) @Max(5) Integer rating,
+                             @Size(max = 2000) String comment) {}
+
+    @PostMapping("/api/v1/service-requests/{id}/reviews")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Avaliar a ordem indicada na URL")
+    public ReviewResponse reviewOrder(@PathVariable("id") Long id,
+                                      @Valid @RequestBody ReviewBody body) {
+        return reviews.create(new ReviewRequest(id, body.rating(), body.comment()));
+    }
 
     @PostMapping({"/api/v1/reviews", "/api/reviews"})
     @ResponseStatus(HttpStatus.CREATED)

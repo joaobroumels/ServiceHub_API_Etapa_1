@@ -49,9 +49,17 @@ class DomainWorkflowIntegrationTest extends ApiIntegrationSupport {
         performJson(post("/api/v1/reviews").header("Authorization", bearer(stranger)),
                 Map.of("requestId", requestId, "rating", 5, "comment", "Não participei"))
                 .andExpect(status().isForbidden());
-        performJson(post("/api/v1/reviews").header("Authorization", bearer(client)),
-                Map.of("requestId", requestId, "rating", 5, "comment", "Excelente atendimento"))
+        performJson(patch("/api/v1/service-requests/{id}/status", requestId)
+                        .header("Authorization", bearer(provider)), Map.of("status", "PENDING"))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+                .andExpect(jsonPath("$.type").value("/problems/invalid-transition"));
+
+        performJson(post("/api/v1/service-requests/{id}/reviews", requestId)
+                        .header("Authorization", bearer(client)),
+                Map.of("rating", 5, "comment", "Pontual e caprichoso."))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.requestId").value(requestId))
                 .andExpect(jsonPath("$.rating").value(5));
         performJson(post("/api/v1/reviews").header("Authorization", bearer(client)),
                 Map.of("requestId", requestId, "rating", 4, "comment", "Duplicada"))

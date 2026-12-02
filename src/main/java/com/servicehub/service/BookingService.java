@@ -2,6 +2,7 @@ package com.servicehub.service;
 
 import com.servicehub.dto.*;
 import com.servicehub.exception.BusinessRuleException;
+import com.servicehub.exception.InvalidTransitionException;
 import com.servicehub.exception.ResourceNotFoundException;
 import com.servicehub.model.*;
 import com.servicehub.repository.*;
@@ -96,7 +97,7 @@ public class BookingService {
         RequestStatus before = booking.getStatus();
         RequestStatus after = input.status();
         if (!before.canTransitionTo(after))
-            throw new BusinessRuleException("Transição de status não permitida: " + before + " -> " + after);
+            throw new InvalidTransitionException("Transição de status não permitida: " + before + " -> " + after);
         boolean provider = booking.getService().getProvider().getId().equals(currentUser.id());
         boolean clientCancellation = booking.getClient().getId().equals(currentUser.id())
             && after == RequestStatus.CANCELLED && (before == RequestStatus.PENDING || before == RequestStatus.ACCEPTED);

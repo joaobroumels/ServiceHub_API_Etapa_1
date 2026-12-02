@@ -26,6 +26,16 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), request.getRequestURI(), Map.of());
     }
 
+    @ExceptionHandler(InvalidTransitionException.class)
+    public ResponseEntity<org.springframework.http.ProblemDetail> handleInvalidTransition(
+            InvalidTransitionException ex, HttpServletRequest request) {
+        var problem = Problems.create(HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI());
+        problem.setType(java.net.URI.create("/problems/invalid-transition"));
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .contentType(org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problem);
+    }
+
     @ExceptionHandler({DuplicateResourceException.class, BusinessRuleException.class})
     public ResponseEntity<org.springframework.http.ProblemDetail> handleConflict(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI(), Map.of());
