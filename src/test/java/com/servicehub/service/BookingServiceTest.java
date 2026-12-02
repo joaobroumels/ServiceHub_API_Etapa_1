@@ -37,7 +37,7 @@ class BookingServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new BookingService(requests, offerings, users, currentUser, new InputSanitizer());
+        service = new BookingService(requests, offerings, users, currentUser, new InputSanitizer(), new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
         client = user(1L, UserType.CLIENT);
         provider = user(2L, UserType.PROVIDER);
         offering = new ServiceOffering();

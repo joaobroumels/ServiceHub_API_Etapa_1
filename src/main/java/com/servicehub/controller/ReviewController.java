@@ -16,12 +16,12 @@ public class ReviewController {
     private final ReviewService reviews;
     public ReviewController(ReviewService reviews) { this.reviews = reviews; }
 
-    @PostMapping("/api/reviews")
+    @PostMapping({"/api/v1/reviews", "/api/reviews"})
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Avaliar ordem concluída", description = "Exige CLIENT proprietário da ordem COMPLETED. Avaliação duplicada retorna 409")
     public ReviewResponse create(@Valid @RequestBody ReviewRequest request) { return reviews.create(request); }
 
-    @GetMapping("/api/services/{serviceId}/reviews")
+    @GetMapping({"/api/v1/services/{serviceId}/reviews", "/api/services/{serviceId}/reviews"})
     @Operation(summary = "Listar avaliações de um serviço", description = "Consulta pública paginada, sem dados pessoais dos clientes")
     public PageResponse<ReviewResponse> findByService(@PathVariable Long serviceId, @PageableDefault(size = 20, sort = "id") Pageable pageable) { return reviews.findByService(serviceId, pageable); }
 }

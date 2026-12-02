@@ -1,7 +1,5 @@
 # Validação da continuação — 26/10/2026
 
-> Atualização em 27/10/2026: antes da publicação no repositório ServiceHub, `mvn verify` foi executado diretamente na pasta do projeto, com o `pom.xml` entregue e sem adaptação do compilador. Resultado: `BUILD SUCCESS`, 31 testes executados, zero falhas, zero erros e zero ignorados. O Maven utilizou Java 22 com compilação `release 21`. O registro abaixo preserva as condições da validação inicial; suas pendências refletem aquele momento.
-
 ## Aplicação
 
 A suíte executou **31 testes, zero falhas, zero erros e zero ignorados**:

@@ -24,12 +24,14 @@ import java.util.stream.Stream;
 public class BookingService {
     private final ServiceRequestRepository requests;
     private final ServiceOfferingRepository offerings;
+    private final io.micrometer.core.instrument.MeterRegistry metrics;
     private final UserRepository users;
     private final CurrentUser currentUser;
     private final InputSanitizer sanitizer;
 
     public BookingService(ServiceRequestRepository requests, ServiceOfferingRepository offerings,
-            UserRepository users, CurrentUser currentUser, InputSanitizer sanitizer) {
+            UserRepository users, CurrentUser currentUser, InputSanitizer sanitizer, io.micrometer.core.instrument.MeterRegistry metrics) {
+        this.metrics = metrics;
         this.requests = requests; this.offerings = offerings; this.users = users;
         this.currentUser = currentUser; this.sanitizer = sanitizer;
     }
@@ -65,7 +67,9 @@ public class BookingService {
         booking.setTotalPrice(offering.getPrice());
         booking.setScheduledAt(input.scheduledAt());
         booking.setNotes(notes);
-        return ServiceRequestResponse.from(requests.saveAndFlush(booking));
+        var result = ServiceRequestResponse.from(requests.saveAndFlush(booking));
+        metrics.counter("servicehub.service_requests.transitions", "to", booking.getStatus().name()).increment();
+        return result;
     }
 
     @PreAuthorize("isAuthenticated()")
@@ -99,7 +103,9 @@ public class BookingService {
         if (!currentUser.isAdmin() && !provider && !clientCancellation)
             throw new AccessDeniedException("Somente o prestador pode avançar a execução da ordem");
         booking.setStatus(after);
-        return ServiceRequestResponse.from(requests.saveAndFlush(booking));
+        var result = ServiceRequestResponse.from(requests.saveAndFlush(booking));
+        metrics.counter("servicehub.service_requests.transitions", "to", booking.getStatus().name()).increment();
+        return result;
     }
 
     private void requireParticipant(ServiceRequest request) {

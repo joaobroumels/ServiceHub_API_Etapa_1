@@ -27,7 +27,7 @@ public abstract class ApiIntegrationSupport {
     @Autowired protected UserRepository userRepository;
 
     protected Session register(String email, String role) throws Exception {
-        String response = performJson(post("/api/auth/register"), userPayload(email, role))
+        String response = performJson(post("/api/v1/auth/register"), userPayload(email, role))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.password").doesNotExist())
@@ -37,7 +37,7 @@ public abstract class ApiIntegrationSupport {
     }
 
     protected String login(String email) throws Exception {
-        String response = performJson(post("/api/auth/login"), Map.of("email", email, "password", "Senha123"))
+        String response = performJson(post("/api/v1/auth/login"), Map.of("email", email, "password", "Senha123"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.expiresIn").value(86400))

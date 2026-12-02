@@ -11,7 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/requests")
+@RequestMapping({"/api/v1/service-requests", "/api/v1/requests", "/api/requests"})
 @Tag(name = "Ordens de serviço", description = "Contratação por CLIENT e execução pelo prestador, com máquina de estados")
 public class BookingController {
     private final BookingService bookings;

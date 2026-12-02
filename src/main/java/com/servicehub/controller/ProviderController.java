@@ -10,7 +10,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/providers")
+@RequestMapping({"/api/v1/providers", "/api/providers"})
 @Tag(name = "Prestadores", description = "Perfis públicos sem e-mail, telefone ou senha")
 public class ProviderController {
     private final ProviderService providers;

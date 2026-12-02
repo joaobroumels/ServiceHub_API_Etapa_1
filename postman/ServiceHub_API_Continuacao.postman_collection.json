@@ -3,7 +3,7 @@
     "_postman_id": "4f2b948b-e288-4c31-9d3c-7365e94f2d4a",
     "name": "ServiceHub API - Continuação Aulas 08 a 12",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Fluxo real de segurança JWT, autorização por papel/dono, serviços, solicitações, avaliações e GraphQL. Importe também ServiceHub_Local_Continuacao.postman_environment.json e selecione ServiceHub Local. Execute na ordem 01→34, pelo Collection Runner ou manualmente. A primeira requisição gera e-mails únicos, datas futuras e limpa IDs/tokens anteriores; senha fictícia aleatória gerada a cada execução. Não cadastre dados pessoais reais. O cliente da solicitação é derivado do JWT: o payload não aceita clientId. O catálogo e queries GraphQL são públicos. GraphQL pode retornar HTTP 200 com errors[]; testes validam extensions.code. Provider.services usa batch. A segunda solicitação, criada via GraphQL, é cancelada pelo cliente após seus testes. Os registros principais ficam como evidência; somente um serviço separado sem dependentes é excluído ao final. Não rode a exclusão antecipadamente. Coleções antigas de CRUD /api/users agora são legado: gerenciamento geral de usuários exige token ADMIN, e perfil próprio usa /api/users/me. Esta coleção não cria ADMIN por cadastro público."
+    "description": "Fluxo real de segurança JWT, autorização por papel/dono, serviços, solicitações, avaliações e GraphQL. Importe também ServiceHub_Local_Continuacao.postman_environment.json e selecione ServiceHub Local. Execute na ordem 01→34, pelo Collection Runner ou manualmente. A primeira requisição gera e-mails únicos, datas futuras e limpa IDs/tokens anteriores; senha fictícia ServiceHub123!. Não cadastre dados pessoais reais. O cliente da solicitação é derivado do JWT: o payload não aceita clientId. O catálogo e queries GraphQL são públicos. GraphQL pode retornar HTTP 200 com errors[]; testes validam extensions.code. Provider.services usa batch. A segunda solicitação, criada via GraphQL, é cancelada pelo cliente após seus testes. Os registros principais ficam como evidência; somente um serviço separado sem dependentes é excluído ao final. Não rode a exclusão antecipadamente. Coleções antigas de CRUD /api/users agora são legado: gerenciamento geral de usuários exige token ADMIN, e perfil próprio usa /api/users/me. Esta coleção não cria ADMIN por cadastro público."
   },
   "item": [
     {
@@ -41,7 +41,7 @@
               "pm.environment.set(\"runId\", suffix);",
               "pm.environment.set(\"providerEmail\", \"provider.\" + suffix + \"@servicehub.test\");",
               "pm.environment.set(\"clientEmail\", \"client.\" + suffix + \"@servicehub.test\");",
-              "pm.environment.set(\"testPassword\", \"Sh9!\" + pm.variables.replaceIn(\"{{$randomUUID}}\"));",
+              "pm.environment.set(\"testPassword\", \"ServiceHub123!\");",
               "pm.environment.set(\"scheduledAt\", new Date(Date.now()+2*86400000).toISOString().slice(0,19));",
               "pm.environment.set(\"graphqlScheduledAt\", new Date(Date.now()+3*86400000).toISOString().slice(0,19));",
               "[\"providerId\",\"clientId\",\"serviceId\",\"bookingId\",\"graphqlBookingId\",\"reviewId\",\"tempServiceId\",\"providerToken\",\"clientToken\"].forEach(key => pm.environment.set(key, \"\"));"

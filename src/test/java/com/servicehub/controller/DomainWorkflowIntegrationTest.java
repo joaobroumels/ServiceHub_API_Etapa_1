@@ -9,6 +9,8 @@ import java.util.Map;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability
+@org.springframework.test.context.TestPropertySource(properties = "management.endpoints.web.exposure.include=health,info,metrics,prometheus")
 class DomainWorkflowIntegrationTest extends ApiIntegrationSupport {
     @Test
     void shouldCompleteBookingAndPermitExactlyOneReviewByItsClient() throws Exception {
@@ -18,33 +20,43 @@ class DomainWorkflowIntegrationTest extends ApiIntegrationSupport {
         long serviceId = service(provider);
         long requestId = booking(client, serviceId);
 
-        mockMvc.perform(get("/api/requests/{id}", requestId).header("Authorization", bearer(stranger)))
+        mockMvc.perform(get("/api/v1/info"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("OK"))
+                .andExpect(header().exists("X-Request-Id"));
+        mockMvc.perform(get("/actuator/prometheus"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith("application/problem+json"));
+        mockMvc.perform(get("/actuator/prometheus").header("Authorization", bearer(administrator())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("servicehub_service_requests_transitions_total")));
+        mockMvc.perform(get("/api/v1/requests/{id}", requestId).header("Authorization", bearer(stranger)))
                 .andExpect(status().isForbidden());
-        performJson(patch("/api/requests/{id}/status", requestId).header("Authorization", bearer(client)),
+        performJson(patch("/api/v1/requests/{id}/status", requestId).header("Authorization", bearer(client)),
                 Map.of("status", "ACCEPTED"))
                 .andExpect(status().isForbidden());
-        performJson(post("/api/reviews").header("Authorization", bearer(client)),
+        performJson(post("/api/v1/reviews").header("Authorization", bearer(client)),
                 Map.of("requestId", requestId, "rating", 5, "comment", "Excelente atendimento"))
                 .andExpect(status().isConflict());
-        mockMvc.perform(delete("/api/users/{id}", provider.id()).header("Authorization", bearer(provider)))
+        mockMvc.perform(delete("/api/v1/users/{id}", provider.id()).header("Authorization", bearer(provider)))
                 .andExpect(status().isConflict());
 
         for (String next : new String[]{"ACCEPTED", "IN_PROGRESS", "COMPLETED"}) {
-            performJson(patch("/api/requests/{id}/status", requestId).header("Authorization", bearer(provider)),
+            performJson(patch("/api/v1/requests/{id}/status", requestId).header("Authorization", bearer(provider)),
                     Map.of("status", next)).andExpect(status().isOk())
                     .andExpect(jsonPath("$.status").value(next));
         }
-        performJson(post("/api/reviews").header("Authorization", bearer(stranger)),
+        performJson(post("/api/v1/reviews").header("Authorization", bearer(stranger)),
                 Map.of("requestId", requestId, "rating", 5, "comment", "Não participei"))
                 .andExpect(status().isForbidden());
-        performJson(post("/api/reviews").header("Authorization", bearer(client)),
+        performJson(post("/api/v1/reviews").header("Authorization", bearer(client)),
                 Map.of("requestId", requestId, "rating", 5, "comment", "Excelente atendimento"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.rating").value(5));
-        performJson(post("/api/reviews").header("Authorization", bearer(client)),
+        performJson(post("/api/v1/reviews").header("Authorization", bearer(client)),
                 Map.of("requestId", requestId, "rating", 4, "comment", "Duplicada"))
                 .andExpect(status().isConflict());
-        mockMvc.perform(get("/api/services/{id}/reviews", serviceId))
+        mockMvc.perform(get("/api/v1/services/{id}/reviews", serviceId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(1));
     }
@@ -55,24 +67,24 @@ class DomainWorkflowIntegrationTest extends ApiIntegrationSupport {
         Session other = register("other-provider@test.servicehub.com", "PROVIDER");
         Session client = register("client@test.servicehub.com", "CLIENT");
         long id = service(provider);
-        mockMvc.perform(get("/api/services/{id}", id)).andExpect(status().isOk());
-        performJson(post("/api/services").header("Authorization", bearer(client)), servicePayload())
+        mockMvc.perform(get("/api/v1/services/{id}", id)).andExpect(status().isOk());
+        performJson(post("/api/v1/services").header("Authorization", bearer(client)), servicePayload())
                 .andExpect(status().isForbidden());
-        performJson(put("/api/services/{id}", id).header("Authorization", bearer(other)), servicePayload())
+        performJson(put("/api/v1/services/{id}", id).header("Authorization", bearer(other)), servicePayload())
                 .andExpect(status().isForbidden());
-        mockMvc.perform(delete("/api/services/{id}", id).header("Authorization", bearer(other)))
+        mockMvc.perform(delete("/api/v1/services/{id}", id).header("Authorization", bearer(other)))
                 .andExpect(status().isForbidden());
-        performJson(post("/api/services").header("Authorization", bearer(provider)),
+        performJson(post("/api/v1/services").header("Authorization", bearer(provider)),
                 Map.of("title", "", "price", -1, "category", "LIMPEZA"))
                 .andExpect(status().isBadRequest());
         var update = new java.util.LinkedHashMap<>(servicePayload());
         update.put("price", 200);
-        performJson(put("/api/services/{id}", id).header("Authorization", bearer(provider)), update)
+        performJson(put("/api/v1/services/{id}", id).header("Authorization", bearer(provider)), update)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.price").value(200));
-        mockMvc.perform(delete("/api/services/{id}", id).header("Authorization", bearer(provider)))
+        mockMvc.perform(delete("/api/v1/services/{id}", id).header("Authorization", bearer(provider)))
                 .andExpect(status().isNoContent());
-        mockMvc.perform(get("/api/services/{id}", id)).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/services/{id}", id)).andExpect(status().isNotFound());
     }
 
     @Test
@@ -80,26 +92,26 @@ class DomainWorkflowIntegrationTest extends ApiIntegrationSupport {
         Session provider = register("provider@test.servicehub.com", "PROVIDER");
         Session client = register("client@test.servicehub.com", "CLIENT");
         long serviceId = service(provider);
-        performJson(post("/api/requests").header("Authorization", bearer(client)), Map.of(
+        performJson(post("/api/v1/requests").header("Authorization", bearer(client)), Map.of(
                 "serviceId", serviceId, "scheduledAt", LocalDateTime.now().minusDays(1).toString()))
                 .andExpect(status().isBadRequest());
         long requestId = booking(client, serviceId);
-        performJson(patch("/api/requests/{id}/status", requestId).header("Authorization", bearer(provider)),
+        performJson(patch("/api/v1/requests/{id}/status", requestId).header("Authorization", bearer(provider)),
                 Map.of("status", "COMPLETED"))
                 .andExpect(status().isConflict());
-        performJson(patch("/api/requests/{id}/status", requestId).header("Authorization", bearer(client)),
+        performJson(patch("/api/v1/requests/{id}/status", requestId).header("Authorization", bearer(client)),
                 Map.of("status", "CANCELLED"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
-        performJson(patch("/api/requests/{id}/status", requestId).header("Authorization", bearer(provider)),
+        performJson(patch("/api/v1/requests/{id}/status", requestId).header("Authorization", bearer(provider)),
                 Map.of("status", "ACCEPTED"))
                 .andExpect(status().isConflict());
-        mockMvc.perform(delete("/api/users/{id}", client.id()).header("Authorization", bearer(client)))
+        mockMvc.perform(delete("/api/v1/users/{id}", client.id()).header("Authorization", bearer(client)))
                 .andExpect(status().isNoContent());
     }
 
     private long service(Session provider) throws Exception {
-        String response = performJson(post("/api/services").header("Authorization", bearer(provider)), servicePayload())
+        String response = performJson(post("/api/v1/services").header("Authorization", bearer(provider)), servicePayload())
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.provider.id").value(provider.id()))
                 .andReturn().getResponse().getContentAsString();
@@ -107,7 +119,7 @@ class DomainWorkflowIntegrationTest extends ApiIntegrationSupport {
     }
 
     private long booking(Session client, long serviceId) throws Exception {
-        String response = performJson(post("/api/requests").header("Authorization", bearer(client)), Map.of(
+        String response = performJson(post("/api/v1/requests").header("Authorization", bearer(client)), Map.of(
                 "serviceId", serviceId, "scheduledAt", LocalDateTime.now().plusDays(7).toString(), "notes", "Atendimento"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("PENDING"))

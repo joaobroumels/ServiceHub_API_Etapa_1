@@ -13,7 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/services")
+@RequestMapping({"/api/v1/services", "/api/services"})
 @Tag(name = "Serviços", description = "Catálogo público e gerenciamento pelo prestador proprietário")
 public class ServiceOfferingController {
     private final ServiceOfferingService service;

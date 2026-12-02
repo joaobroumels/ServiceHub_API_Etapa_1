@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping({"/api/v1/users", "/api/users"})
 @Validated
 @Tag(name = "Usuários", description = "ADMIN gerencia usuários. Cada usuário consulta e edita somente o próprio perfil")
 public class UserController {

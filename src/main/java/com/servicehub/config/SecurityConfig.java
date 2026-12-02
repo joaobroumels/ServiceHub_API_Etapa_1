@@ -46,9 +46,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/auth/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
+                        .requestMatchers("/api/v1/auth/**", "/api/v1/info", "/docs", "/actuator/info", "/api/auth/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
                                 "/graphql", "/graphiql", "/graphiql/**", "/actuator/health", "/api/hello").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/services/**", "/api/providers/**", "/api/reviews/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/services/**", "/api/v1/providers/**", "/api/v1/reviews/**", "/api/services/**", "/api/providers/**", "/api/reviews/**").permitAll()
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, error) ->
@@ -74,7 +75,8 @@ public class SecurityConfig {
         config.setAllowedOrigins(Arrays.stream(origins.split(",")).map(String::strip)
                 .filter(s -> !s.isEmpty() && !s.contains("*")).toList());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Request-Id"));
+        config.setExposedHeaders(List.of("X-Request-Id"));
         config.setAllowCredentials(false);
         config.setMaxAge(3600L);
         var source = new UrlBasedCorsConfigurationSource();

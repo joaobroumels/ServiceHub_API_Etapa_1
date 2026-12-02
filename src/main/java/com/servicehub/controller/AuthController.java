@@ -11,7 +11,7 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping({"/api/v1/auth", "/api/auth"})
 @Tag(name = "Autenticação", description = "Cadastro público e login JWT stateless")
 @SecurityRequirements
 public class AuthController {
